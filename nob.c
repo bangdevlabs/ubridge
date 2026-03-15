@@ -51,14 +51,35 @@ int main(int argc, char **argv) {
     }
 
     // --------------------------------------------------------
-    // RUN: execute the built binary
+    // RUN: build then execute
     // --------------------------------------------------------
     if (argc > 1 && strcmp(argv[1], "run") == 0) {
+        Nob_Cmd build = {0};
+        nob_cmd_append(&build, "cc");
+        nob_cmd_append(&build, "main.c");
+        nob_cmd_append(&build, "renderers/SDL3/clay_renderer_SDL3.c");
+        nob_cmd_append(&build, "-I.");
+        nob_cmd_append(&build, "-Irenderers/SDL3");
+        nob_cmd_append(&build, "-Iexamples/shared-layouts");
+        nob_cmd_append(&build, "-I/opt/homebrew/include");
+        nob_cmd_append(&build, "-L/opt/homebrew/lib");
+        nob_cmd_append(&build, "-lSDL3");
+        nob_cmd_append(&build, "-lSDL3_ttf");
+        nob_cmd_append(&build, "-lSDL3_image");
+        nob_cmd_append(&build, "-o");
+        nob_cmd_append(&build, "dropbase");
+
+        printf("[INFO] 🔥 BUILDING DROP_BASE...\n");
+        if (!nob_cmd_run_sync(build)) {
+            fprintf(stderr, "[ERROR] Build failed.\n");
+            return 1;
+        }
+        printf("[INFO] ✅ Build OK. Running...\n");
+
         if (!nob_cmd_run_sync(
                 (Nob_Cmd){ .items = (char*[]){"./dropbase", NULL}, .count = 1 }))
         {
-            fprintf(stderr,
-                    "[ERROR] Could not run ./dropbase (did you build first?).\n");
+            fprintf(stderr, "[ERROR] Could not run ./dropbase\n");
             return 1;
         }
         return 0;
